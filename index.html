@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Servicio - Coonartax Ltda.</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e67e22;
+            --success: #27ae60;
+            --bg: #f4f7f6;
+            --text: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { color: var(--primary); text-align: center; font-size: 24px; border-bottom: 3px solid var(--accent); padding-bottom: 10px; }
+        
+        .setup-section, .quiz-section, .result-section { display: none; }
+        .active { display: block; animation: fadeIn 0.5s ease; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin: 20px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn:hover { background: var(--accent); }
+
+        .question { font-size: 18px; font-weight: 600; margin-bottom: 20px; color: var(--primary); }
+
+        .option {
+            background: #fff;
+            border: 2px solid #eee;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover { border-color: var(--accent); background: #fffaf5; }
+        .option.selected { border-color: var(--primary); background: #ebedef; font-weight: bold; }
+
+        .progress-bar {
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.4s;
+        }
+
+        .result-card {
+            text-align: center;
+            border: 4px solid var(--success);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .score-big { font-size: 48px; color: var(--success); margin: 10px 0; }
+        .timestamp { font-size: 12px; color: #888; margin-top: 15px; }
+
+        .feedback {
+            font-size: 14px;
+            margin-top: 10px;
+            color: #555;
+            font-style: italic;
+            border-left: 3px solid var(--accent);
+            padding-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>EDS COONARTAX LTDA.</h1>
+    
+    <div id="setup" class="setup-section active">
+        <p>Bienvenido al módulo de capacitación de servicio al cliente. Por favor, ingrese su nombre para comenzar.</p>
+        <input type="text" id="userName" placeholder="Nombre y Apellido del Promotor" required>
+        <button class="btn" onclick="startQuiz()">EMPEZAR EVALUACIÓN</button>
+    </div>
+
+    <div id="quiz" class="quiz-section">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="questionContainer">
+            <p class="question" id="qText"></p>
+            <div id="options"></div>
+        </div>
+        <button class="btn" id="nextBtn" onclick="nextQuestion()" style="margin-top:20px; display:none;">SIGUIENTE PREGUNTA</button>
+    </div>
+
+    <div id="result" class="result-section">
+        <div class="result-card">
+            <h3>CERTIFICADO DE RESULTADO</h3>
+            <p>El promotor de ventas:</p>
+            <h2 id="finalName" style="color:var(--primary)"></h2>
+            <p>Ha completado el test con un puntaje de:</p>
+            <div class="score-big"><span id="score">0</span>/10</div>
+            <p id="message"></p>
+            <div class="timestamp" id="timeDate"></div>
+        </div>
+        <p style="text-align:center; color: #d35400; font-weight:bold; margin-top:20px;">
+            ⚠️ TOME UN PANTALLAZO AHORA Y ENVÍELO AL ADMINISTRADOR
+        </p>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Un taxista llega gritando porque tiene prisa. ¿Qué hace?", options: ["Saludar con cortesía y servir eficientemente sin discutir.", "Responderle que todos tienen prisa y debe esperar.", "Ignorar el grito y atender a otro vehículo."], correct: 0 },
+        { q: "Si un cliente lo tutea irrespetuosamente, usted:", options: ["Lo tutea igual para estar a mano.", "Mantiene el trato de 'Usted' y lo llama 'Asociado' o 'Caballero'.", "Le exige que no le tutee porque no son amigos."], correct: 1 },
+        { q: "El cliente le dice: 'Usted es solo un empleado, apure'.", options: ["Le dice que usted también es socio.", "Responde: 'Entiendo, trabajo lo más rápido para servirle'.", "Lo desafía a que se queje en administración."], correct: 1 },
+        { q: "Usted se equivoca en el cambio y el cliente lo insulta.", options: ["Pide disculpas, corrige el error y mantiene la calma.", "Le grita que errar es de humanos.", "No le devuelve el dinero hasta que le pida perdón."], correct: 0 },
+        { q: "El cliente dice que en otra estación atienden mejor.", options: ["Le dice que se vaya para allá entonces.", "Responde: 'Lamento eso, trabajamos para mejorar hoy'.", "No dice nada y lo atiende de mala gana."], correct: 1 },
+        { q: "Hay fila larga y pitos constantes. Su reacción es:", options: ["Caminar más lento para que no lo presionen.", "Gritar que dejen de pitar.", "Mantener la agilidad y no caer en provocaciones."], correct: 2 },
+        { q: "Un socio pide algo prohibido y se pone grosero al negársele.", options: ["Cede para evitar el problema.", "Explica que debe cumplir normas para cuidar su empleo.", "Le dice: 'Aquí mando yo y no se puede'."], correct: 1 },
+        { q: "Postura corporal correcta durante el tanqueo:", options: ["Apoyado en el surtidor mirando el celular.", "Postura erguida, contacto visual y atención al equipo.", "Brazos cruzados mirando fijamente al cliente."], correct: 1 },
+        { q: "El cliente usa palabras soeces (groserías) con usted.", options: ["Mantiene un lenguaje profesional sin igualarse.", "Le responde con una grosería más fuerte.", "Tira la tapa del tanque con fuerza para mostrar enojo."], correct: 0 },
+        { q: "El cliente se va sin despedirse y con mala actitud.", options: ["Le grita '¡De nada!' sarcásticamente.", "Desearle un buen viaje con tono amable y natural.", "Anotar la placa para vengarse después."], correct: 1 }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let userName = "";
+
+    function startQuiz() {
+        userName = document.getElementById('userName').value;
+        if (userName.trim() === "") {
+            alert("Por favor, ingrese su nombre.");
+            return;
+        }
+        document.getElementById('setup').classList.remove('active');
+        document.getElementById('quiz').classList.add('active');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentQ];
+        document.getElementById('qText').innerText = q.q;
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+        
+        q.options.forEach((opt, index) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = opt;
+            div.onclick = () => selectOption(index, div);
+            optionsDiv.appendChild(div);
+        });
+
+        const progress = ((currentQ) / questions.length) * 100;
+        document.getElementById('progress').style.width = progress + "%";
+        document.getElementById('nextBtn').style.display = 'none';
+    }
+
+    function selectOption(index, element) {
+        const allOptions = document.querySelectorAll('.option');
+        allOptions.forEach(opt => opt.classList.remove('selected'));
+        element.classList.add('selected');
+        
+        if (index === questions[currentQ].correct) {
+            score++;
+        }
+        
+        document.getElementById('nextBtn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQ++;
+        if (currentQ < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz').classList.remove('active');
+        document.getElementById('result').classList.add('active');
+        document.getElementById('finalName').innerText = userName.toUpperCase();
+        document.getElementById('score').innerText = score;
+        document.getElementById('timeDate').innerText = "Fecha de evaluación: " + new Date().toLocaleString();
+        
+        let msg = score >= 8 ? "¡Excelente! Reflejas los valores de Coonartax." : "Debes mejorar tu actitud y enfoque profesional.";
+        document.getElementById('message').innerText = msg;
+    }
+</script>
+
+</body>
+</html>
